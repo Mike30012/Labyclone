@@ -1,10 +1,8 @@
-name: Build Mod
+name: Build Fabric Client Mod
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -12,38 +10,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Code auschecken
         uses: actions/checkout@v4
 
-      - name: Find Gradle project directory
-        id: find-gradle
-        run: |
-          GRADLE_FILE=$(find . -maxdepth 3 -name "build.gradle" | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "Keine build.gradle gefunden!"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
-          echo "project_dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
-          echo "Gefundenes Projektverzeichnis: $PROJECT_DIR"
-
-      - name: Set up JDK 25
+      - name: Java 21 einrichten
         uses: actions/setup-java@v4
         with:
-          java-version: '25'
+          java-version: '21'
           distribution: 'temurin'
 
-      - name: Setup Gradle
+      - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.0.0'
 
-      - name: Build with Gradle
-        working-directory: ${{ steps.find-gradle.outputs.project_dir }}
+      - name: Mod kompilieren
         run: gradle build
 
-      - name: Upload Mod Artifact
+      - name: Fertige Mod (.jar) hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: LabyClone-Mod-26.3
-          path: ${{ steps.find-gradle.outputs.project_dir }}/build/libs/*.jar
+          name: MeinClient-Fabric-Mod
+          path: build/libs/*-1.0.0.jar
